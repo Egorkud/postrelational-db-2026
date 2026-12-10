@@ -1,0 +1,25 @@
+Class Fleet.Truck Extends Fleet.Vehicle
+{
+
+/// вантажопідйомність у тоннах
+Property MaxLoadTons As %Numeric(MAXVAL = 40, MINVAL = 0.5, SCALE = 1);
+
+/// які вантажі можна возити
+Property AllowedCargo As list of %String;
+
+Storage Default
+{
+<Data name="TruckDefaultData">
+<Subscript>"Truck"</Subscript>
+<Value name="1">
+<Value>MaxLoadTons</Value>
+</Value>
+<Value name="2">
+<Value>AllowedCargo</Value>
+</Value>
+</Data>
+<DefaultData>TruckDefaultData</DefaultData>
+<Type>%Storage.Persistent</Type>
+}
+
+}
