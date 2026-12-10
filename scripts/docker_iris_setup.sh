@@ -1,0 +1,1 @@
+docker run --name iris -d --restart unless-stopped -p 1972:1972 -p 52773:52773 intersystems/iris-community:latest-em
