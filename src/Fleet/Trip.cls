@@ -1,10 +1,10 @@
 /// Рейс: яка машина, з яким водієм, яким маршрутом і коли
-Class Fleet.Trip Extends %Persistent
+Class Fleet.Trip Extends (%Persistent, %Populate)
 {
 
 Property TripNumber As %String(MAXLEN = 20) [ Required ];
 
-Property TripDate As %Date [ Required ];
+Property TripDate As %Date(POPSPEC = "##class(Fleet.PopUtils).TripDate()") [ Required ];
 
 Property Status As %String(VALUELIST = ",заплановано,виконано,скасовано");
 
@@ -19,6 +19,26 @@ Property Driver As Fleet.Driver;
 Property Route As Fleet.Route;
 
 Index TripNumberIdx On TripNumber [ Unique ];
+
+/// номер, статус і кілометраж залежать від дати й маршруту, тому їх ставимо вже після генерації
+Method OnPopulate() As %Status [ ServerOnly = 1 ]
+{
+    // формат як у Lab4: 2026-1201-01, порядковий номер у межах дня
+    set ymd = $zdate(..TripDate, 8)
+    set ..TripNumber = $extract(ymd, 1, 4) _ "-" _ $extract(ymd, 5, 8) _ "-" _ $translate($justify($increment(^||Fleet.Pop("trip", ymd)), 2), " ", "0")
+    if ..TripDate > +$horolog {
+        set ..Status = "заплановано"
+        set ..ActualKm = 0
+    } elseif $random(10) = 0 {
+        set ..Status = "скасовано"
+        set ..ActualKm = 0
+    } else {
+        // фактично трохи більше за довжину маршруту: заправка, об'їзди
+        set ..Status = "виконано"
+        set ..ActualKm = ..Route.DistanceKm + ($random(16) / 10)
+    }
+    quit $$$OK
+}
 
 Storage Default
 {

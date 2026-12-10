@@ -1,12 +1,12 @@
-Class Fleet.Route Extends %Persistent
+Class Fleet.Route Extends (%Persistent, %Populate)
 {
 
 /// код маршруту, наприклад "А-18"
-Property Code As %String(MAXLEN = 10) [ Required ];
+Property Code As %String(MAXLEN = 10, POPSPEC = "##class(Fleet.PopUtils).RouteCode()") [ Required ];
 
-Property Name As %String(MAXLEN = 100);
+Property Name As %String(MAXLEN = 100, POPSPEC = "##class(Fleet.PopUtils).RouteName()");
 
-Property DistanceKm As %Numeric(MINVAL = 0.1, SCALE = 1);
+Property DistanceKm As %Numeric(MINVAL = 0.1, SCALE = 1, POPSPEC = "Float(3,40,1)");
 
 /// зупинки живуть лише разом з маршрутом, видалиш маршрут і зникнуть зупинки
 Relationship Stops As Fleet.RouteStop [ Cardinality = children, Inverse = Route ];

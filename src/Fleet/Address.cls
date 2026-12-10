@@ -1,12 +1,12 @@
 /// Адреса, зберігається всередині власника (Depot)
-Class Fleet.Address Extends %SerialObject
+Class Fleet.Address Extends (%SerialObject, %Populate)
 {
 
-Property City As %String(MAXLEN = 50);
+Property City As %String(MAXLEN = 50, POPSPEC = "##class(Fleet.PopUtils).City()");
 
-Property Street As %String(MAXLEN = 100);
+Property Street As %String(MAXLEN = 100, POPSPEC = "##class(Fleet.PopUtils).Street()");
 
-Property Building As %String(MAXLEN = 10);
+Property Building As %String(MAXLEN = 10, POPSPEC = "##class(Fleet.PopUtils).Building()");
 
 Storage Default
 {

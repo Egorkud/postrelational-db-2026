@@ -1,19 +1,19 @@
-Class Fleet.Driver Extends %Persistent
+Class Fleet.Driver Extends (%Persistent, %Populate)
 {
 
 /// ПІБ
-Property FullName As %String(MAXLEN = 100, MINLEN = 5) [ Required ];
+Property FullName As %String(MAXLEN = 100, MINLEN = 5, POPSPEC = "##class(Fleet.PopUtils).FullName()") [ Required ];
 
 /// номер посвідчення водія
-Property LicenseNumber As %String(MAXLEN = 20) [ Required ];
+Property LicenseNumber As %String(MAXLEN = 20, POPSPEC = "##class(Fleet.PopUtils).LicenseNumber()") [ Required ];
 
-Property BirthDate As %Date;
+Property BirthDate As %Date(POPSPEC = "##class(Fleet.PopUtils).BirthDate()");
 
 /// не зберігається, рахується з BirthDate: в об'єкті через AgeGet(), у SQL через SqlComputeCode
 Property Age As %Integer [ Calculated, SqlComputed, SqlComputeCode = {set {Age} = ##class(Fleet.Driver).CalcAge({BirthDate})} ];
 
-/// категорії прав: B, C, D ...
-Property LicenseCategories As list of %String(MAXLEN = 5);
+/// категорії прав: B, C, D ...  POPSPEC для списку "метод:скільки максимум"
+Property LicenseCategories As list of %String(MAXLEN = 5, POPSPEC = "##class(Fleet.PopUtils).LicenseCategory():3");
 
 /// досвідчений водій, який навчає цього (посилання на свій же клас)
 Property Mentor As Fleet.Driver;
@@ -33,6 +33,22 @@ ClassMethod CalcAge(birthDate As %Date) As %Integer
 {
     quit:birthDate="" ""
     quit ($zdate(+$horolog, 8) - $zdate(birthDate, 8)) \ 10000
+}
+
+/// %Populate викликає перед збереженням кожного згенерованого водія
+Method OnPopulate() As %Status [ ServerOnly = 1 ]
+{
+    // категорії генеруються незалежно і можуть повторитись, лишаємо унікальні.
+    // список може вийти й порожнім, а B у водія автопарку є завжди
+    set cat("B") = ""
+    for i = 1:1:..LicenseCategories.Count() set cat(..LicenseCategories.GetAt(i)) = ""
+    do ..LicenseCategories.Clear()
+    set c = "" for { set c = $order(cat(c)) quit:c=""  do ..LicenseCategories.Insert(c) }
+    // наставник (його %Populate бере випадково з уже збережених) має бути старшим
+    if $isobject(..Mentor), ..Mentor.BirthDate >= ..BirthDate set ..Mentor = ""
+    // потоки %Populate сам не заповнює
+    do ..Notes.WriteLine(##class(Fleet.PopUtils).DriverNote())
+    quit $$$OK
 }
 
 Storage Default

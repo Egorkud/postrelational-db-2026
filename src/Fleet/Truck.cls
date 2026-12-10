@@ -5,7 +5,12 @@ Class Fleet.Truck Extends Fleet.Vehicle
 Property MaxLoadTons As %Numeric(MAXVAL = 40, MINVAL = 0.5, SCALE = 1);
 
 /// які вантажі можна возити
-Property AllowedCargo As list of %String;
+Property AllowedCargo As list of %String(POPSPEC = "##class(Fleet.PopUtils).Cargo():3");
+
+Method ModelName() As %String
+{
+    quit ##class(Fleet.PopUtils).Pick($listbuild("МАЗ-6312", "КрАЗ-65055", "Iveco Daily", "Volvo FH", "DAF XF"))
+}
 
 Storage Default
 {
