@@ -6,7 +6,7 @@
     }
   },
   "objectscript.conn": {
-    "active": true,
+    "active": false,
     "server": "iris-local",
     "ns": "USER"
   }

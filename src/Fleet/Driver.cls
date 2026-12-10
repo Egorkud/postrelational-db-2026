@@ -51,6 +51,37 @@ Method OnPopulate() As %Status [ ServerOnly = 1 ]
     quit $$$OK
 }
 
+/// водії-учні разом із наставником: Mentor->FullName це посилання класу на самого себе
+Query WithMentor() As %SQLQuery(CONTAINID = 1) [ SqlProc ]
+{
+SELECT %ID, FullName, Age, Mentor->FullName AS Mentor, Mentor->Age AS MentorAge
+  FROM Fleet.Driver
+ WHERE Mentor IS NOT NULL
+ ORDER BY FullName
+}
+
+/// Друкує рейси водія через вбудований курсор і повертає, скільки км він проїхав
+Method PrintTrips() As %Numeric
+{
+    set id = ..%Id(), total = 0
+    &sql(DECLARE TripCur CURSOR FOR
+         SELECT TripNumber, TripDate, Status, ActualKm, Route->Code, Vehicle->PlateNumber
+           INTO :num, :date, :status, :km, :route, :plate
+           FROM Fleet.Trip
+          WHERE Driver = :id
+          ORDER BY TripDate)
+    &sql(OPEN TripCur)
+    quit:SQLCODE'=0 0
+    for {
+        &sql(FETCH TripCur)
+        quit:SQLCODE'=0
+        write "   ", num, " ", $zdate(date, 3), "  ", route, "  ", plate, "  ", status, ", ", km, " км", !
+        set total = total + km
+    }
+    &sql(CLOSE TripCur)
+    quit total
+}
+
 Storage Default
 {
 <Data name="DriverDefaultData">

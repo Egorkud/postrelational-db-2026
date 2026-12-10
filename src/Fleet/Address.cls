@@ -8,6 +8,16 @@ Property Street As %String(MAXLEN = 100, POPSPEC = "##class(Fleet.PopUtils).Stre
 
 Property Building As %String(MAXLEN = 10, POPSPEC = "##class(Fleet.PopUtils).Building()");
 
+/// Своєї таблиці в serial-класу немає, тож запит іде по таблиці власника.
+/// Скільки депо в кожному місті. Без %EXACT GROUP BY поверне назву великими літерами (КИЇВ)
+Query CityStats() As %SQLQuery [ SqlProc ]
+{
+SELECT %EXACT(Address_City) AS City, COUNT(*) AS Depots
+  FROM Fleet.Depot
+ GROUP BY %EXACT(Address_City)
+ ORDER BY Depots DESC
+}
+
 Storage Default
 {
 <Data name="AddressState">

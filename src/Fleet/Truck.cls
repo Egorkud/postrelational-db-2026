@@ -12,6 +12,15 @@ Method ModelName() As %String
     quit ##class(Fleet.PopUtils).Pick($listbuild("МАЗ-6312", "КрАЗ-65055", "Iveco Daily", "Volvo FH", "DAF XF"))
 }
 
+/// вантажівки, які візьмуть вантаж такої ваги
+Query ForLoad(tons As %Numeric) As %SQLQuery(CONTAINID = 1) [ SqlProc ]
+{
+SELECT %ID, PlateNumber, Model, MaxLoadTons, Depot->Name AS Depot
+  FROM Fleet.Truck
+ WHERE MaxLoadTons >= :tons
+ ORDER BY MaxLoadTons
+}
+
 Storage Default
 {
 <Data name="TruckDefaultData">

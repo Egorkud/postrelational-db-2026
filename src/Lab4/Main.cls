@@ -319,7 +319,8 @@ ClassMethod ShowFromDb() [ Private ]
         write "   ", s.OrderNo, ". ", s.Name, " (+", s.MinutesFromStart, " хв), ID ", s.%Id(), !
     }
 
-    set t = ##class(Fleet.Trip).%OpenId(1)
+    // з Lab6 номер рейсу це IdKey, тому ID рядковий
+    set t = ##class(Fleet.Trip).%OpenId("2026-1201-01")
     write !, "Рейс ", t.TripNumber, " ", $zdate(t.TripDate, 4), ": ", t.Vehicle.Model
     write ", водій ", t.Driver.FullName, ", маршрут ", t.Route.Code, ", ", t.ActualKm, " км", !
 }

@@ -16,6 +16,23 @@ Relationship Vehicles As Fleet.Vehicle [ Cardinality = many, Inverse = Depot ];
 
 Index NameIdx On Name [ Unique ];
 
+/// депо в місті, адреса вбудована, тому в SQL її поля виглядають як Address_City
+Query ByCity(city As %String) As %SQLQuery(CONTAINID = 1) [ SqlProc ]
+{
+SELECT %ID, Name, Address_Street, Address_Building
+  FROM Fleet.Depot
+ WHERE Address_City = :city
+ ORDER BY Name
+}
+
+/// скільки машин приписано до депо: простий вбудований SELECT, рядок результату один
+Method VehicleCount() As %Integer
+{
+    set id = ..%Id()
+    &sql(SELECT COUNT(*) INTO :cnt FROM Fleet.Vehicle WHERE Depot = :id)
+    quit $select(SQLCODE=0: cnt, 1: 0)
+}
+
 Storage Default
 {
 <Data name="Contacts">

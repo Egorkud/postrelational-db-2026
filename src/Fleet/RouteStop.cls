@@ -35,6 +35,15 @@ Method OnPopulate() As %Status [ ServerOnly = 1 ]
     quit $$$OK
 }
 
+/// розклад маршруту: зупинки по порядку, маршрут шукаємо через Route->Code (child -> parent)
+Query ByRoute(code As %String) As %SQLQuery(CONTAINID = 1) [ SqlProc ]
+{
+SELECT %ID, Route->Code AS Route, OrderNo, Name, MinutesFromStart
+  FROM Fleet.RouteStop
+ WHERE Route->Code = :code
+ ORDER BY OrderNo
+}
+
 Storage Default
 {
 <Data name="RouteStopDefaultData">

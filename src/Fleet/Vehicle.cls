@@ -78,6 +78,64 @@ Method OnPopulate() As %Status [ ServerOnly = 1 ]
     quit $$$OK
 }
 
+/// машини депо за його назвою: умова через неявне з'єднання Depot->Name, без JOIN
+Query ByDepot(depotName As %String) As %SQLQuery(CONTAINID = 1) [ SqlProc ]
+{
+SELECT %ID, PlateNumber, Model, ManufactureYear, Mileage
+  FROM Fleet.Vehicle
+ WHERE Depot->Name = :depotName
+ ORDER BY PlateNumber
+}
+
+/// Машини, яким пора на ТО: проїхали після останнього ТО не менше limitKm.
+/// Запит на COS (%Query): KmSinceService рахується з вбудованого списку ТО,
+/// тож відбір і сортування робимо в коді, а не в SQL
+Query NeedService(limitKm As %Integer = 10000) As %Query(ROWSPEC = "Plate:%String,Type:%String,Model:%String,Mileage:%Integer,KmSinceService:%Integer,Depot:%String") [ SqlProc ]
+{
+}
+
+/// збираємо всі рядки одразу в qHandle, відсортовані за KmSinceService від більшого
+ClassMethod NeedServiceExecute(ByRef qHandle As %Binary, limitKm As %Integer = 10000) As %Status
+{
+    kill qHandle
+    // вбудований курсор, а KmSinceService беремо з об'єкта, бо геттер уже знає, як його рахувати
+    &sql(DECLARE NeedCur CURSOR FOR SELECT ID INTO :id FROM Fleet.Vehicle)
+    &sql(OPEN NeedCur)
+    for {
+        &sql(FETCH NeedCur)
+        quit:SQLCODE'=0
+        set v = ##class(Fleet.Vehicle).%OpenId(id)
+        set km = v.KmSinceService
+        continue:km<limitKm
+        set sorted(-km, id) = $listbuild(v.PlateNumber, v.%ClassName(), v.Model, v.Mileage, km, v.Depot.Name)
+    }
+    &sql(CLOSE NeedCur)
+    set n = 0, k = ""
+    for {
+        set k = $order(sorted(k)) quit:k=""
+        set id = "" for { set id = $order(sorted(k, id)) quit:id=""  set qHandle($increment(n)) = sorted(k, id) }
+    }
+    set qHandle = 0
+    quit $$$OK
+}
+
+ClassMethod NeedServiceFetch(ByRef qHandle As %Binary, ByRef Row As %List, ByRef AtEnd As %Integer = 0) As %Status [ PlaceAfter = NeedServiceExecute ]
+{
+    set qHandle = qHandle + 1
+    if $data(qHandle(qHandle)) {
+        set Row = qHandle(qHandle)
+    } else {
+        set Row = "", AtEnd = 1
+    }
+    quit $$$OK
+}
+
+ClassMethod NeedServiceClose(ByRef qHandle As %Binary) As %Status [ PlaceAfter = NeedServiceExecute ]
+{
+    kill qHandle
+    quit $$$OK
+}
+
 Storage Default
 {
 <Data name="VehicleDefaultData">

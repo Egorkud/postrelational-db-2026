@@ -13,6 +13,16 @@ Relationship Stops As Fleet.RouteStop [ Cardinality = children, Inverse = Route 
 
 Index CodeIdx On Code [ Unique ];
 
+/// маршрути з кількістю зупинок і тривалістю (час до останньої зупинки)
+Query Summary() As %SQLQuery(CONTAINID = 1) [ SqlProc ]
+{
+SELECT r.%ID, r.Code, r.Name, r.DistanceKm,
+       (SELECT COUNT(*) FROM Fleet.RouteStop s WHERE s.Route = r.%ID) AS Stops,
+       (SELECT MAX(MinutesFromStart) FROM Fleet.RouteStop s WHERE s.Route = r.%ID) AS Minutes
+  FROM Fleet.Route r
+ ORDER BY r.Code
+}
+
 Storage Default
 {
 <Data name="RouteDefaultData">
