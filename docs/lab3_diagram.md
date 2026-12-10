@@ -14,6 +14,7 @@ classDiagram
         +Mileage : %Integer [MINVAL=0]
         +Photo : %Stream.GlobalBinary
         +ServiceHistory : list of ServiceRecord
+        +KmSinceService : %Integer [Calculated]
         +Depot : Depot [one]
     }
 
@@ -143,7 +144,7 @@ classDiagram
 | Символьний потік | `Driver.Notes` |
 | One-many | `Depot` ↔ `Vehicle` |
 | Parent-children | `Route` ↔ `RouteStop` |
-| Обчислювана властивість | `Driver.Age` з `BirthDate` |
+| Обчислювана властивість | `Driver.Age` з `BirthDate`, `Vehicle.KmSinceService` з `Mileage` і `ServiceHistory` (додано в П5) |
 | Обов'язкова властивість | `Vehicle.PlateNumber`, `Driver.FullName`, `Route.Code` та ін. |
 | Унікальна властивість | `Vehicle.PlateNumber`, `Driver.LicenseNumber`, `Depot.Name` та ін. |
 | Обмеження значень | `ManufactureYear` 1990..2030, `SeatCount` 8..120, `FullName` 5..100 символів |

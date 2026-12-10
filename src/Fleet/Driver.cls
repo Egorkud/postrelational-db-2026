@@ -22,9 +22,10 @@ Property Notes As %Stream.GlobalCharacter;
 
 Index LicenseNumberIdx On LicenseNumber [ Unique ];
 
-Method AgeGet() As %Integer
+/// метод-вираз: при компіляції виклик Age просто підміняється цим виразом
+Method AgeGet() As %Integer [ CodeMode = expression, ServerOnly = 1 ]
 {
-    quit ..CalcAge(..BirthDate)
+..CalcAge(..BirthDate)
 }
 
 /// повних років на сьогодні; дати як YYYYMMDD, тоді різниця \ 10000 дає вік
