@@ -1,0 +1,60 @@
+﻿<csp:content type="text/html" charset="utf-8">
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <title>Водій</title>
+  <link rel="stylesheet" href="fleet.css">
+</head>
+<body>
+<script language="cache" method="OnPreHTTP" arguments="" returntype="%Boolean">
+  // збереження в режимі SOAP. Якщо є помилка, лишаємось на формі з введеними даними
+  if %request.Method = "POST" {
+      set id = %request.Get("OBJID"), done = $select(id="": "create", 1: "update")
+      set %driver = ##class(Lab8.SoapCaller).NewDriver(%request.Get("FullName"), %request.Get("LicenseNumber"), %request.Get("BirthDate"), %request.Get("LicenseCategories"), %request.Get("MentorId"))
+      set %error = ##class(Lab8.SoapCaller).Save(.id, %driver)
+      if %error = "" set %response.Redirect = "drivers.csp?via=soap&done=" _ done _ "&id=" _ id
+  }
+  quit 1
+</script>
+<script language="cache" runat="server">
+  set id = %request.Get("OBJID"), via = $select(%request.Get("via") = "soap": "soap", 1: "rest")
+  set error = $get(%error), driver = $get(%driver)
+  // у режимі REST форму заповнить fleet.js запитом GET
+  if (via = "soap") && (id '= "") && (driver = "") set error = ##class(Lab8.SoapCaller).Get(id, .driver)
+  set (name, license, birth, cats, mentor) = ""
+  if $isobject(driver) {
+      set name = driver.FullName, license = driver.LicenseNumber, mentor = driver.MentorId
+      set birth = $zdate(driver.BirthDate, 3,,,,,,, "")
+      for i = 1:1:driver.LicenseCategories.Count() set cats = cats _ $select(i>1: ", ", 1: "") _ driver.LicenseCategories.GetAt(i)
+  }
+</script>
+<h1>#($select(id="":"Новий водій",1:"Водій, ID "_..EscapeHTML(id)))#</h1>
+<p id="error" class="msg bad" #($select(error="":"hidden",1:""))#>#(..EscapeHTML(error))#</p>
+<form id="driver" class="card" method="post" action="driver.csp?via=#(via)#" data-via="#(via)#">
+  <input type="hidden" name="OBJID" value="#(..EscapeHTML(id))#">
+  <label>ПІБ <input name="FullName" required minlength="5" maxlength="100" value="#(..EscapeHTML(name))#"></label>
+  <label>Номер посвідчення <input name="LicenseNumber" required maxlength="20" value="#(..EscapeHTML(license))#"></label>
+  <label>Дата народження <input name="BirthDate" type="date" value="#(birth)#"></label>
+  <label>Категорії через кому <input name="LicenseCategories" placeholder="B, C" value="#(..EscapeHTML(cats))#"></label>
+  <label>Наставник
+    <select name="MentorId">
+      <option value="">немає</option>
+      <script language="cache" runat="server">
+        set rs = ##class(%SQL.Statement).%ExecDirect(, "SELECT %ID AS ID, FullName FROM Fleet.Driver ORDER BY FullName")
+        while rs.%Next() {
+            // сам собі наставником бути не може
+            continue:rs.ID=id
+            write "<option value=""", rs.ID, """", $select(rs.ID=mentor: " selected", 1: ""), ">", ..EscapeHTML(rs.FullName), "</option>", !
+        }
+      </script>
+    </select>
+  </label>
+  <div class="bar">
+    <button class="btn add">Зберегти через #($zconvert(via,"U"))#</button>
+    <a class="btn" href="drivers.csp?via=#(via)#">Назад</a>
+  </div>
+</form>
+<script src="fleet.js" charset="utf-8"></script>
+</body>
+</html>

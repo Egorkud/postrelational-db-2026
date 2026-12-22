@@ -1,0 +1,19 @@
+body { font: 16px/1.4 "Segoe UI", Arial, sans-serif; margin: 24px auto; max-width: 1180px; padding: 0 16px; color: #1d2733; }
+h1 { font-size: 24px; margin: 0 0 16px; }
+table { border-collapse: collapse; width: 100%; margin-top: 16px; }
+th, td { border: 1px solid #ccd3db; padding: 8px 10px; text-align: left; }
+th { background: #eef2f6; }
+.bar { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+.act { white-space: nowrap; }
+.act form { display: inline; }
+.btn, .tab { display: inline-block; font: inherit; padding: 5px 12px; border: 1px solid #9aa7b5; border-radius: 4px; background: #fff; color: #1d2733; text-decoration: none; cursor: pointer; }
+.tab.on { background: #1f5f99; border-color: #1f5f99; color: #fff; }
+.add { background: #23753f; border-color: #23753f; color: #fff; }
+.del { color: #a32020; border-color: #a32020; }
+.bar .add:not(button) { margin-left: auto; }
+.msg { padding: 8px 12px; border-radius: 4px; margin: 14px 0 0; }
+.ok { background: #e2f3e7; }
+.bad { background: #fbe4e4; }
+.card { max-width: 520px; }
+.card label { display: block; margin-top: 12px; }
+.card input, .card select { display: block; width: 100%; box-sizing: border-box; font: inherit; padding: 6px 8px; margin-top: 4px; }

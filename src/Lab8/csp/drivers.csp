@@ -1,0 +1,74 @@
+﻿<csp:content type="text/html" charset="utf-8">
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <title>Водії автопарку</title>
+  <link rel="stylesheet" href="fleet.css">
+</head>
+<body>
+<script language="cache" method="OnPreHTTP" arguments="" returntype="%Boolean">
+  // кнопка "Видалити" в режимі SOAP: форма приходить сюди, сервіс викликає клієнт на сервері
+  if %request.Method = "POST", %request.Get("action") = "delete" {
+      set id = %request.Get("OBJID")
+      set error = ##class(Lab8.SoapCaller).Delete(id)
+      set %session.Data("error") = error
+      set %response.Redirect = "drivers.csp?via=soap" _ $select(error="": "&done=delete&id=" _ $zconvert(id, "O", "URL"), 1: "")
+  }
+  quit 1
+</script>
+<script language="cache" runat="server">
+  set via = $select(%request.Get("via") = "soap": "soap", 1: "rest")
+  set done = $case(%request.Get("done"), "create": "створено", "update": "змінено", "delete": "видалено", : "")
+  set error = $get(%session.Data("error"))
+  kill %session.Data("error")
+  if error '= "" set done = ""
+</script>
+<h1>Водії автопарку</h1>
+<div class="bar">
+  <span>Сервіс:</span>
+  <a class="tab #($select(via="rest":"on",1:""))#" href="drivers.csp?via=rest">REST</a>
+  <a class="tab #($select(via="soap":"on",1:""))#" href="drivers.csp?via=soap">SOAP</a>
+  <a class="btn add" href="driver.csp?via=#(via)#">Створити</a>
+</div>
+<csp:if condition='$length(done)'>
+  <p class="msg ok">#($zconvert(via,"U"))#: водія з ID #(..EscapeHTML(%request.Get("id")))# #(done)#</p>
+</csp:if>
+<p id="error" class="msg bad" #($select(error="":"hidden",1:""))#>#(..EscapeHTML(error))#</p>
+
+<csp:sqlquery name="rs">
+SELECT d.%ID AS ID, d.FullName, d.LicenseNumber, TO_CHAR(d.BirthDate, 'YYYY-MM-DD') AS BirthDate, d.Age,
+  $LISTTOSTRING(d.LicenseCategories, ', ') AS Categories, d.Mentor->FullName AS Mentor,
+  (SELECT COUNT(*) FROM Fleet.Trip t WHERE t.Driver = d.%ID) AS Trips
+FROM Fleet.Driver d ORDER BY d.%ID
+</csp:sqlquery>
+<table>
+  <tr><th>ID</th><th>ПІБ</th><th>Посвідчення</th><th>Дата народження</th><th>Вік</th><th>Категорії</th><th>Наставник</th><th>Рейсів</th><th></th></tr>
+  <csp:while condition="rs.Next()">
+  <tr>
+    <td>#(rs.Get("ID"))#</td>
+    <td>#(..EscapeHTML(rs.Get("FullName")))#</td>
+    <td>#(..EscapeHTML(rs.Get("LicenseNumber")))#</td>
+    <td>#(rs.Get("BirthDate"))#</td>
+    <td>#(rs.Get("Age"))#</td>
+    <td>#(..EscapeHTML(rs.Get("Categories")))#</td>
+    <td>#(..EscapeHTML(rs.Get("Mentor")))#</td>
+    <td>#(rs.Get("Trips"))#</td>
+    <td class="act">
+      <a class="btn" href="driver.csp?via=#(via)#&OBJID=#(rs.Get("ID"))#">Редагувати</a>
+      <csp:if condition='via="rest"'>
+        <button type="button" class="btn del" onclick="removeDriver(#(rs.Get("ID"))#)">Видалити</button>
+      <csp:else>
+        <form method="post" action="drivers.csp?via=soap" onsubmit="return confirm('Видалити водія?')">
+          <input type="hidden" name="action" value="delete">
+          <input type="hidden" name="OBJID" value="#(rs.Get("ID"))#">
+          <button class="btn del">Видалити</button>
+        </form>
+      </csp:if>
+    </td>
+  </tr>
+  </csp:while>
+</table>
+<script src="fleet.js" charset="utf-8"></script>
+</body>
+</html>
