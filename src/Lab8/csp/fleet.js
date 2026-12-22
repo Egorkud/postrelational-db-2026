@@ -20,13 +20,13 @@ function showError(err) {
 }
 
 function goToList(done, id) {
-  location.href = `drivers.csp?via=rest&done=${done}&id=${id}`;
+  location.href = `drivers.csp?via=rest&done=${done}&id=${encodeURIComponent(id)}`;
 }
 
 async function removeDriver(id) {
   if (!confirm("Видалити водія?")) return;
   try {
-    await call("DELETE", "/" + id);
+    await call("DELETE", "/" + encodeURIComponent(id));
     goToList("delete", id);
   } catch (err) { showError(err); }
 }
@@ -37,7 +37,7 @@ if (form && form.dataset.via === "rest") {
   const id = f.OBJID.value;
 
   if (id) {
-    call("GET", "/" + id).then(d => {
+    call("GET", "/" + encodeURIComponent(id)).then(d => {
       f.FullName.value = d.FullName ?? "";
       f.LicenseNumber.value = d.LicenseNumber ?? "";
       f.BirthDate.value = d.BirthDate ?? "";
@@ -57,7 +57,7 @@ if (form && form.dataset.via === "rest") {
     if (f.BirthDate.value) driver.BirthDate = f.BirthDate.value;
     if (f.MentorId.value) driver.MentorId = Number(f.MentorId.value);
     try {
-      const saved = id ? await call("PUT", "/" + id, driver) : await call("POST", "", driver);
+      const saved = id ? await call("PUT", "/" + encodeURIComponent(id), driver) : await call("POST", "", driver);
       goToList(id ? "update" : "create", saved.Id);
     } catch (err) { showError(err); }
   });
